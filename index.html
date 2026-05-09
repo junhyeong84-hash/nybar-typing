@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NY Bar Typing Practice</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #fff; color: #111; min-height: 100vh; padding: 0; }
+.top-nav { background: #1a3a5c; color: #fff; padding: 0.7rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.top-nav .brand { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; color: #fff; }
+.top-nav .nav-stats { display: flex; gap: 1.5rem; }
+.nav-stat { text-align: center; }
+.nav-stat .v { font-size: 1.2rem; font-weight: 700; color: #f0c040; line-height: 1; }
+.nav-stat .l { font-size: 0.6rem; color: #a0b8cc; letter-spacing: 0.07em; text-transform: uppercase; }
+.top-nav .nav-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.nav-btn { background: transparent; border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 0.35rem 0.8rem; font-size: 0.75rem; cursor: pointer; border-radius: 3px; font-family: inherit; transition: all 0.15s; white-space: nowrap; }
+.nav-btn:hover { background: rgba(255,255,255,0.15); border-color: #fff; }
+.subject-bar { background: #f4f6f8; border-bottom: 1px solid #dde3e9; padding: 0.6rem 1.5rem; display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+.tab { padding: 0.3rem 0.85rem; font-size: 0.78rem; font-family: inherit; background: #fff; border: 1px solid #c8d0da; color: #445; cursor: pointer; border-radius: 3px; transition: all 0.15s; white-space: nowrap; }
+.tab:hover { border-color: #1a3a5c; color: #1a3a5c; }
+.tab.active { background: #1a3a5c; border-color: #1a3a5c; color: #fff; font-weight: 600; }
+.main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1.5rem 2rem; }
+.progress-bar { height: 5px; background: #e8ecf0; margin-bottom: 1.2rem; border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; background: #1a3a5c; transition: width 0.2s ease; }
+.result-banner { display: none; background: #eaf4ea; border: 1px solid #5aaa5a; border-radius: 5px; padding: 0.9rem 1.3rem; margin-bottom: 1rem; text-align: center; }
+.result-banner.show { display: block; }
+.result-banner h3 { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #2a7a2a; margin-bottom: 0.5rem; font-weight: 700; }
+.result-stats { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; }
+.rs-val { font-size: 1.6rem; font-weight: 700; color: #1a3a5c; }
+.rs-lbl { font-size: 0.65rem; color: #667; letter-spacing: 0.07em; text-transform: uppercase; }
+.rule-label-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; flex-wrap: wrap; gap: 0.4rem; }
+.rule-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1a3a5c; }
+.rule-badge { font-size: 0.7rem; background: #e8f0f8; color: #1a3a5c; padding: 0.15rem 0.6rem; border-radius: 10px; border: 1px solid #c0d0e0; font-weight: 600; }
+.rule-box { background: #f8fafc; border: 1px solid #dde3ea; border-radius: 5px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+.rule-text { font-size: 1rem; line-height: 1.85; color: #889; user-select: none; word-break: break-word; overflow-wrap: break-word; }
+.char.correct { color: #111; }
+.char.incorrect { color: #cc2222; background: rgba(200,0,0,0.07); border-radius: 2px; }
+.char.current { color: #1a3a5c; border-bottom: 2px solid #1a3a5c; }
+.typing-box { background: #fff; border: 2px solid #1a3a5c; border-radius: 5px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+.typing-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1a3a5c; margin-bottom: 0.6rem; }
+#typing-input { width: 100%; min-height: 110px; background: transparent; border: none; border-bottom: 1.5px solid #dde3ea; color: #111; font-size: 1rem; line-height: 1.85; font-family: Arial, sans-serif; resize: none; outline: none; padding: 0 0 0.3rem; transition: border-color 0.2s; word-break: break-word; }
+#typing-input:focus { border-bottom-color: #1a3a5c; }
+.action-row { display: flex; gap: 0.6rem; justify-content: flex-end; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.action-btn { padding: 0.5rem 1.3rem; font-size: 0.85rem; font-family: inherit; cursor: pointer; border-radius: 4px; font-weight: 600; transition: all 0.15s; border: 2px solid #1a3a5c; }
+.action-btn.secondary { background: #fff; color: #1a3a5c; }
+.action-btn.secondary:hover { background: #f0f4f8; }
+.action-btn.main { background: #1a3a5c; color: #fff; }
+.action-btn.main:hover { background: #153050; }
+.shortcut-hint { font-size: 0.72rem; color: #889; font-weight: 400; margin-left: 0.3rem; }
+.section-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1a3a5c; margin-bottom: 0.9rem; margin-top: 1.2rem; padding-bottom: 0.45rem; border-bottom: 2px solid #1a3a5c; }
+.chart-container { background: #f8fafc; border: 1px solid #dde3ea; border-radius: 5px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; overflow: hidden; }
+.chart-label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1a3a5c; margin-bottom: 0.9rem; }
+canvas { display: block; width: 100% !important; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+.summary-card { background: #f8fafc; border: 1px solid #dde3ea; border-radius: 5px; padding: 0.9rem 1rem; text-align: center; }
+.summary-card .val { font-size: 1.5rem; font-weight: 700; color: #1a3a5c; line-height: 1; }
+.summary-card .lbl { font-size: 0.62rem; color: #667; letter-spacing: 0.07em; text-transform: uppercase; margin-top: 0.2rem; font-weight: 600; }
+.summary-card .sub { font-size: 0.68rem; margin-top: 0.2rem; }
+.daily-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px,1fr)); gap: 0.65rem; margin-bottom: 1rem; }
+.daily-card { background: #f8fafc; border: 1px solid #dde3ea; border-radius: 5px; padding: 0.9rem 1rem; }
+.daily-card .date { font-size: 0.68rem; font-weight: 700; color: #1a3a5c; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.5rem; }
+.daily-card .wpm-row { display: flex; align-items: baseline; gap: 0.4rem; }
+.daily-card .wpm-val { font-size: 1.4rem; font-weight: 700; color: #1a3a5c; }
+.daily-card .wpm-lbl { font-size: 0.62rem; color: #667; text-transform: uppercase; font-weight: 600; }
+.daily-card .meta { font-size: 0.7rem; color: #889; margin-top: 0.25rem; }
+.session-log { max-height: 200px; overflow-y: auto; }
+.session-row { display: flex; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #eef0f3; font-size: 0.8rem; color: #667; gap: 0.6rem; flex-wrap: wrap; }
+.session-row:last-child { border-bottom: none; }
+.s-wpm { color: #1a3a5c; font-size: 0.95rem; font-weight: 700; min-width: 60px; }
+.s-date { color: #aab; font-size: 0.68rem; white-space: nowrap; }
+.s-subj { font-size: 0.65rem; letter-spacing: 0.05em; text-transform: uppercase; color: #889; font-weight: 600; }
+.t-up { font-size: 0.68rem; padding: 0.1rem 0.35rem; border-radius: 2px; color: #2a7a2a; background: #eaf4ea; font-weight: 600; }
+.t-down { font-size: 0.68rem; padding: 0.1rem 0.35rem; border-radius: 2px; color: #aa2222; background: #faeaea; font-weight: 600; }
+.t-same { font-size: 0.68rem; color: #aab; }
+.empty-state { color: #aab; font-size: 0.85rem; text-align: center; padding: 2rem; }
+.panel { background: #f8fafc; border: 1px solid #dde3ea; border-radius: 5px; padding: 0 1.4rem; margin-bottom: 1rem; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; align-items: center; justify-content: center; padding: 1rem; }
+.modal-overlay.show { display: flex; }
+.modal { background: #fff; border: 1px solid #c8d0da; border-radius: 6px; padding: 1.75rem; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; box-shadow: 0 4px 24px rgba(0,0,0,0.12); }
+.modal h2 { font-size: 0.88rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #1a3a5c; margin-bottom: 1.3rem; }
+.modal textarea { width: 100%; background: #f8fafc; border: 1px solid #c8d0da; color: #111; padding: 0.75rem 0.9rem; font-size: 0.88rem; line-height: 1.7; font-family: Arial, sans-serif; resize: vertical; min-height: 110px; border-radius: 4px; outline: none; margin-bottom: 0.85rem; }
+.modal textarea:focus { border-color: #1a3a5c; }
+.modal input[type="text"] { width: 100%; background: #f8fafc; border: 1px solid #c8d0da; color: #111; padding: 0.42rem 0.85rem; font-size: 0.88rem; font-family: Arial, sans-serif; border-radius: 4px; outline: none; margin-bottom: 0.85rem; }
+.modal input:focus { border-color: #1a3a5c; }
+.modal label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #445; display: block; margin-bottom: 0.32rem; }
+.rule-list { margin-bottom: 1.1rem; max-height: 220px; overflow-y: auto; }
+.rule-item { display: flex; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid #eef0f3; font-size: 0.8rem; color: #445; gap: 0.65rem; flex-wrap: wrap; }
+.rule-item > span:nth-child(2) { flex: 1; min-width: 80px; }
+.ri-subj { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #1a3a5c; white-space: nowrap; background: #e8f0f8; padding: 0.1rem 0.4rem; border-radius: 2px; }
+.rule-item button { padding: 0.18rem 0.5rem; font-size: 0.65rem; background: transparent; border: 1px solid #c8d0da; color: #889; cursor: pointer; border-radius: 3px; font-family: inherit; }
+.rule-item button:hover { border-color: #cc2222; color: #cc2222; }
+.modal-footer { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 0.7rem; flex-wrap: wrap; }
+.modal-footer button { padding: 0.42rem 1rem; font-size: 0.8rem; font-family: Arial, sans-serif; cursor: pointer; border-radius: 4px; font-weight: 600; border: 2px solid #1a3a5c; }
+.modal-footer .btn-cancel { background: #fff; color: #1a3a5c; }
+.modal-footer .btn-cancel:hover { background: #f0f4f8; }
+.modal-footer .btn-primary { background: #1a3a5c; color: #fff; }
+.modal-footer .btn-primary:hover { background: #153050; }
+@media (max-width: 500px) {
+  .top-nav { flex-direction: column; align-items: flex-start; }
+  .nav-stats { gap: 1rem; }
+  .result-stats { gap: 1.5rem; }
+  .main { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="top-nav">
+  <div class="brand">NY Bar · Typing Practice</div>
+  <div class="nav-stats">
+    <div class="nav-stat"><div class="v" id="wpm-display">0</div><div class="l">WPM</div></div>
+    <div class="nav-stat"><div class="v" id="acc-display">100</div><div class="l">Acc %</div></div>
+    <div class="nav-stat"><div class="v" id="time-display">0</div><div class="l">Sec</div></div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="openManageModal()">Manage Rules</button>
+    <button class="nav-btn" onclick="openCustomModal()">Custom Text</button>
+    <button class="nav-btn" onclick="showTab('progress')">My Progress</button>
+  </div>
+</div>
+
+<div class="subject-bar" id="subject-bar"></div>
+
+<div class="main">
+  <div id="tab-practice">
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="result-banner" id="result-banner">
+      <h3>Round Complete</h3>
+      <div class="result-stats">
+        <div><div class="rs-val" id="final-wpm">0</div><div class="rs-lbl">WPM</div></div>
+        <div><div class="rs-val" id="final-acc">0</div><div class="rs-lbl">Accuracy</div></div>
+        <div><div class="rs-val" id="final-time">0</div><div class="rs-lbl">Seconds</div></div>
+      </div>
+    </div>
+    <div class="rule-label-row">
+      <div class="rule-label">Rule Text</div>
+      <div class="rule-badge" id="rule-name">—</div>
+    </div>
+    <div class="rule-box"><div class="rule-text" id="rule-display"></div></div>
+    <div class="typing-box">
+      <div class="typing-label">Your Typing</div>
+      <textarea id="typing-input" placeholder="Click here and start typing..." spellcheck="false" autocorrect="off" autocapitalize="off"></textarea>
+    </div>
+    <div class="action-row">
+      <button class="action-btn secondary" onclick="openCustomModal()">Custom Text</button>
+      <button class="action-btn main" id="next-btn" onclick="resetPractice()">Next Round <span class="shortcut-hint">(Ctrl+Space)</span></button>
+    </div>
+  </div>
+
+  <div id="tab-progress" style="display:none;">
+    <button class="action-btn secondary" onclick="showTab('practice')" style="margin-bottom:1.2rem;">← Back to Practice</button>
+    <div class="section-title">Overview</div>
+    <div class="summary-grid" id="summary-cards"></div>
+    <div class="chart-container">
+      <div class="chart-label">Daily avg WPM — last 14 days</div>
+      <canvas id="wpm-chart" height="150"></canvas>
+    </div>
+    <div class="section-title">Daily Breakdown</div>
+    <div class="daily-grid" id="daily-breakdown"></div>
+    <div class="section-title">Session History</div>
+    <div class="panel"><div class="session-log" id="session-log"></div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="manage-modal">
+  <div class="modal">
+    <h2>Manage Rules</h2>
+    <div id="rule-list-container"></div>
+    <hr style="border-color:#eef0f3; margin-bottom:1.1rem;">
+    <label>Subject</label>
+    <input type="text" id="new-subject" placeholder="e.g. Contracts">
+    <label>Rule Name</label>
+    <input type="text" id="new-name" placeholder="e.g. Consideration">
+    <label>Rule Text</label>
+    <textarea id="new-rule-text" placeholder="Enter the full rule text..."></textarea>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeManageModal()">Close</button>
+      <button class="btn-primary" onclick="addRule()">Add Rule</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="custom-modal">
+  <div class="modal">
+    <h2>Custom Text Practice</h2>
+    <label>Paste any text (model answer, case brief, notes)</label>
+    <textarea id="custom-text-input" placeholder="Paste your text here..." style="min-height:160px;"></textarea>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeCustomModal()">Cancel</button>
+      <button class="btn-primary" onclick="useCustomText()">Start Practicing</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_RULES = {
+  "Contracts": [
+    { name: "Consideration", text: "Consideration requires a bargained-for exchange of legal value. Past consideration is not valid consideration and will not support a contract." },
+    { name: "Offer", text: "An offer requires intent to be bound, definiteness of terms, and communication to the offeree. A mere invitation to deal is not an offer." },
+    { name: "Counteroffer", text: "A counteroffer serves as both a rejection terminating the original offer and a new offer from the original offeree, reversing the roles of the parties and giving the original offeror the right to accept or reject the new offer." },
+    { name: "Mailbox Rule", text: "Under the mailbox rule, an acceptance is effective upon dispatch. However, the mailbox rule does not apply where the offer states that acceptance will not be effective until received." },
+    { name: "Statute of Frauds", text: "The Statute of Frauds requires certain contracts to be in writing, including contracts for the sale of goods over $500, contracts for real estate, and contracts that cannot be performed within one year." },
+    { name: "UCC Modification", text: "Under UCC section 2-209, no consideration is needed for the modification of a contract for the sale of goods. However, if the modified contract exceeds $500, it must be evidenced by a signed writing to be enforceable." },
+    { name: "Promissory Estoppel", text: "Promissory estoppel requires a clear and definite promise, reasonable reliance by the promisee, and injustice that can only be avoided by enforcement of the promise." },
+    { name: "Anticipatory Repudiation", text: "Anticipatory repudiation occurs when a party unequivocally indicates before performance is due that it will not perform its contractual obligations." },
+    { name: "Parol Evidence Rule", text: "The parol evidence rule bars admission of prior or contemporaneous oral agreements that contradict or vary the terms of a fully integrated written contract." },
+    { name: "Supervening Impossibility", text: "Supervening impossibility discharges duties on both sides of a contract when an unforeseeable event makes performance objectively impossible. An express condition precedent that fails due to supervening impossibility excuses the obligor's duty to perform." }
+  ],
+  "Torts": [
+    { name: "Negligence", text: "Negligence requires a duty of care, breach of that duty, actual and proximate causation, and damages. The defendant must owe a legal duty to the plaintiff." },
+    { name: "Res Ipsa Loquitur", text: "Res ipsa loquitur allows negligence to be inferred when: (1) the accident would not ordinarily occur without negligence, (2) the instrumentality was in the exclusive control of the defendant, and (3) the plaintiff did not contribute to the accident." },
+    { name: "Negligence Per Se", text: "Negligence per se arises when a defendant violates a statute enacted to protect a class of persons and the plaintiff suffers the type of harm the statute was designed to prevent. However, causation and damages must still be separately established." },
+    { name: "Proximate Cause — Rescue Doctrine", text: "Under the rescue doctrine, a negligent defendant is liable for injuries to a rescuer because it is foreseeable that third parties will attempt to rescue victims of tortious acts. A normal emergency response is not an unforeseeable superseding cause." },
+    { name: "Intervening Criminal Act", text: "An intervening criminal act of a third party will not cut off a defendant's liability if the criminal act was foreseeable and the defendant owed a duty of care to the plaintiff." },
+    { name: "Battery", text: "Battery is an intentional harmful or offensive contact with the plaintiff's person. Contact intent, not harm intent, is required. Transferred intent applies." },
+    { name: "Strict Liability", text: "Strict liability applies to abnormally dangerous activities and wild animals. The defendant is liable regardless of fault or the exercise of reasonable care." },
+    { name: "Defamation", text: "Defamation requires a defamatory statement of fact, identification of the plaintiff, publication to a third party, and damages. Truth is an absolute defense." },
+    { name: "Learned Intermediary Rule", text: "The learned intermediary rule protects a drug manufacturer from liability for failure to warn the patient directly, provided adequate warnings were given to the prescribing physician. The rule does not protect the physician from malpractice liability." },
+    { name: "Medical Malpractice Standard", text: "A physician is negligent if the treatment does not accord with prevailing medical procedure as practiced by a physician of ordinary care and skill. Failure to read relevant medical journals to stay current with known drug side effects constitutes a breach of this standard." }
+  ],
+  "Evidence": [
+    { name: "Hearsay", text: "Hearsay is an out-of-court statement offered to prove the truth of the matter asserted. Hearsay is generally inadmissible unless a recognized exception applies." },
+    { name: "Prior Consistent Statement", text: "A prior consistent statement is defined as nonhearsay only when offered to rebut a charge of recent fabrication or improper motive, and the statement was made before the alleged motive to fabricate arose. It is inadmissible as improper bolstering of an unimpeached witness." },
+    { name: "Nonhearsay — Witness Statements (ICI)", text: "Three types of prior witness statements are defined as nonhearsay: (I) Prior Inconsistent Statement made under oath at a prior proceeding, (C) Prior Consistent Statement offered to rebut a charge of fabrication, and (I) Identification of a person made after perceiving that person. The witness must be present and subject to cross-examination." },
+    { name: "Best Evidence Rule", text: "The Best Evidence Rule requires production of the original document to prove its contents. However, the original need not be produced if it was lost or destroyed in good faith, in which case any form of secondary evidence may be substituted. There is no requirement that a copy be produced." },
+    { name: "Declaration Against Interest", text: "A declaration against penal interest is admissible as a hearsay exception only if the declarant is unavailable and the statement so far tended to subject the declarant to criminal liability that a reasonable person would not have made it unless true. A declarant who has been acquitted is no longer subject to prosecution and the exception does not apply." },
+    { name: "Co-Conspirator Statement", text: "A statement by a co-conspirator is admissible as nonhearsay only if it was made during and in furtherance of the conspiracy. A statement made after the conspiracy has ended does not qualify." },
+    { name: "Relevance", text: "Evidence is relevant if it has any tendency to make a fact of consequence more or less probable than it would be without the evidence. All relevant evidence is admissible unless excluded by a specific rule." },
+    { name: "Prior Bad Acts", text: "Evidence of prior bad acts is inadmissible to prove character to show action in conformity therewith, but may be admissible to show motive, opportunity, intent, preparation, plan, knowledge, identity, or absence of mistake." },
+    { name: "Excited Utterance", text: "An excited utterance is a statement relating to a startling event or condition made while the declarant was under the stress of excitement caused by the event. It is a recognized exception to the hearsay rule." },
+    { name: "Attorney-Client Privilege", text: "The attorney-client privilege protects confidential communications between an attorney and client made for the purpose of seeking or providing legal advice. The client holds the privilege." }
+  ],
+  "Civil Procedure": [
+    { name: "Diversity — Time of Filing", text: "Whether complete diversity exists is determined when the suit is filed, not when the cause of action arose or when the defendant is served with process." },
+    { name: "Subject Matter Jurisdiction", text: "Federal subject matter jurisdiction exists through federal question jurisdiction, diversity jurisdiction requiring complete diversity and an amount in controversy exceeding $75,000, or supplemental jurisdiction." },
+    { name: "Federal Question Jurisdiction", text: "Federal question jurisdiction requires that the plaintiff's claim, in the well-pleaded complaint, arise under federal law. Anticipation of a federal defense or mere implication of federal law in the plaintiff's claim does not give rise to federal question jurisdiction." },
+    { name: "Federal Venue — Diversity Actions", text: "Federal venue in diversity actions is proper in: (i) the district in which any defendant resides if all defendants reside in the same state, and (ii) the district in which a substantial part of the events or omissions giving rise to the claim occurred." },
+    { name: "Personal Jurisdiction", text: "Personal jurisdiction requires either domicile, consent, physical presence at service, or minimum contacts such that the exercise of jurisdiction does not offend traditional notions of fair play and substantial justice." },
+    { name: "12(b)(6) Motion", text: "A motion to dismiss under Rule 12(b)(6) tests the legal sufficiency of the complaint. The court must accept all factual allegations as true and determine whether they state a plausible claim for relief." },
+    { name: "Rule 11 — Continuing Certification", text: "Rule 11 imposes a continuing certification requirement. An attorney certifies not only when signing a document but also when later advocating it in court. If facts become known that undermine a prior pleading, the attorney must not continue to advocate those facts." },
+    { name: "Removal", text: "A defendant may remove a case from state court to federal court if the case could have originally been filed in federal court. A case cannot be removed based on diversity if any defendant is a citizen of the forum state." },
+    { name: "Mootness", text: "A federal court will not hear a case that has become moot. A real, live controversy must exist at all stages of review, not merely when the complaint is filed." }
+  ],
+  "Constitutional Law": [
+    { name: "Strict Scrutiny", text: "Strict scrutiny requires the government to demonstrate a compelling government interest and that the law is narrowly tailored to achieve that interest. The government rarely survives strict scrutiny." },
+    { name: "Due Process", text: "Substantive due process protects fundamental rights from government interference. Procedural due process requires notice and an opportunity to be heard before deprivation of life, liberty, or property." },
+    { name: "Equal Protection", text: "The Equal Protection Clause prohibits states from denying any person equal protection of the laws. The level of scrutiny applied depends on the classification used and the right affected." },
+    { name: "Time, Place, and Manner Restrictions", text: "Government may impose time, place, and manner restrictions on speech in public forums if the regulations are: (1) content-neutral, (2) narrowly tailored to serve an important government interest, and (3) leave open alternative channels of communication." },
+    { name: "State Action Requirement", text: "The Constitution applies only to government action, not purely private conduct. The grant of a government franchise alone is not sufficient to create state action." },
+    { name: "Privileges and Immunities — Article IV", text: "State laws that discriminate against out-of-state residents regarding the right to earn a living trigger the Privileges and Immunities Clause of Article IV and are almost always unconstitutional." },
+    { name: "Bill of Attainder", text: "A Bill of Attainder is a legislative act that punishes an identifiable individual or group without a judicial trial. It requires a legislative act specifically intended to punish an identifiable group." },
+    { name: "Congressional Commerce Power", text: "Congress has very broad power to regulate interstate commerce. Congress may regulate the channels and instrumentalities of interstate commerce and activities that substantially affect interstate commerce, without needing to show an existing undue burden." },
+    { name: "First Amendment — Commercial Speech", text: "The First Amendment protects commercial speech, but the government may ban false or misleading commercial speech and may regulate truthful commercial speech with narrowly tailored regulations that directly advance a substantial government interest." }
+  ],
+  "Criminal Law": [
+    { name: "Mens Rea", text: "Mens rea refers to the mental state required for criminal liability. Common mental states include purpose, knowledge, recklessness, and negligence. Strict liability crimes require no mental state." },
+    { name: "Murder — Malice Aforethought", text: "Common law murder is the unlawful killing of a human being with malice aforethought. Malice aforethought includes: (1) intent to kill, (2) intent to inflict great bodily harm, (3) reckless indifference to an unjustifiably high risk to human life, or (4) intent to commit a felony." },
+    { name: "Attempted Murder — Specific Intent", text: "Attempted murder requires the specific intent to kill. At common law, all attempts are specific intent crimes. Recklessness or depraved heart malice is insufficient to support a conviction for attempted murder, even if someone could have been killed." },
+    { name: "Robbery — Mistake of Fact", text: "Robbery requires specific intent to take property from another with intent to permanently deprive. A genuine mistake of fact that the property belonged to the defendant negates the required specific intent and is a valid defense." },
+    { name: "Larceny — Specific Intent", text: "Larceny is a specific intent crime requiring the defendant to intend to permanently deprive the owner of the property. If the defendant genuinely believed the property was their own, this negates the required intent and is a complete defense." },
+    { name: "Transferred Intent — Battery", text: "Under the doctrine of transferred intent, if a defendant intends to commit an assault against one person but a battery results against another, the intent to assault transfers to establish battery against the actual victim." },
+    { name: "Involuntary Manslaughter", text: "Involuntary manslaughter is a death caused by criminal negligence. A person acts with criminal negligence when they fail to be aware of a substantial and unjustifiable risk, and that failure constitutes a substantial deviation from the standard of care of a reasonable person." },
+    { name: "Conspiracy", text: "Conspiracy requires an agreement between two or more persons to commit an unlawful act, with the intent to carry out that act. Most jurisdictions also require an overt act in furtherance of the conspiracy." },
+    { name: "Self Defense", text: "Self-defense justifies the use of reasonable force when the defendant reasonably believed that force was necessary to protect against an imminent unlawful use of force by the aggressor." }
+  ],
+  "Criminal Procedure": [
+    { name: "Miranda — Spontaneous Statements", text: "Miranda does not apply to spontaneous statements not made in response to interrogation. If a suspect volunteers information without any police questioning or words likely to elicit an incriminating response, the statement is admissible without Miranda warnings." },
+    { name: "Miranda — Custody Requirement", text: "Miranda applies whenever a suspect is in custody, defined as not being free to leave. A suspect already jailed on another charge satisfies the custody requirement even if not yet charged with the crime being investigated." },
+    { name: "Automobile Search — Probable Cause", text: "Police may conduct a warrantless search of an entire vehicle, including the trunk, if there is probable cause to believe the vehicle contains contraband or evidence of a crime. The search may extend to any area where the item sought might be concealed." },
+    { name: "Consent Search — Apparent Authority", text: "A consent search is valid if the police reasonably believe they obtained valid consent from someone with apparent authority. However, apparent authority does not extend to locked containers to which the third party has no key." },
+    { name: "Handwriting Sample — Self-Incrimination", text: "A handwriting sample is not testimonial in nature and therefore does not implicate the Fifth Amendment privilege against self-incrimination. Miranda warnings are not required, and the defendant has no right to refuse to provide a handwriting sample." }
+  ],
+  "Property": [
+    { name: "Adverse Possession — Hostile Intent", text: "Hostile intent for adverse possession does not require the possessor to know the land is not their own. Possession is hostile if it is without permission and in derogation of the true owner's rights." },
+    { name: "Adverse Possession — Disability", text: "The statute of limitations for adverse possession does not begin to run if the owner is under a legal disability when the cause of action accrues. If the disability arises after adverse possession begins, it does not toll the statute." },
+    { name: "Easement — Constructive Notice", text: "A validly recorded easement passes with the servient estate regardless of whether it is mentioned in the conveyance. A subsequent purchaser is bound by constructive notice from the recording, even without actual knowledge of the easement." },
+    { name: "Prescriptive Easement — Non-Use", text: "A prescriptive easement is not terminated merely by non-use over a period of time. It can only be extinguished when the holder clearly demonstrates by physical action a clear and unequivocal intent to permanently abandon the easement." },
+    { name: "Implied Easement", text: "Implied easements typically arise when a parcel is divided and either: (1) there was an existing use prior to the severance, or (2) the severance deprives one lot of access to a public road or utility line. No implied easement arises without a prior unified parcel." },
+    { name: "Quitclaim Deed", text: "A quitclaim deed contains no covenants for title. The grantor conveys only whatever interest they have, if any. A grantee who accepts a quitclaim deed has no action against the grantor for defects in title." },
+    { name: "Deed Delivery", text: "Delivery of a deed requires the grantor's intent to pass all legal control to the grantee. Recording creates a presumption of delivery. Physical transfer to the grantee with donative intent also constitutes valid delivery even without recording." },
+    { name: "Lease Assignment — Privity of Estate", text: "An assignee is liable for rent only during the period of their possession. Once an assignee goes into possession, privity of estate between the landlord and the prior assignee is terminated, and the prior assignee is no longer liable on the rent covenant." },
+    { name: "Future Interests", text: "A remainder is a future interest created in a third party that follows a life estate. A reversion is a future interest retained by the grantor. An executory interest follows a defeasible fee." }
+  ]
+};
+
+let rules = JSON.parse(localStorage.getItem('nybar-rules') || 'null') || DEFAULT_RULES;
+let sessions = JSON.parse(localStorage.getItem('nybar-sessions') || '[]');
+let currentSubject = Object.keys(rules)[0];
+let currentText = '';
+let isCustomMode = false;
+let startTime = null;
+let timerInterval = null;
+let elapsedSeconds = 0;
+let isComplete = false;
+let activeTab = 'practice';
+let usedRuleIndices = {};
+
+function saveRules() { localStorage.setItem('nybar-rules', JSON.stringify(rules)); }
+function saveSessions() { localStorage.setItem('nybar-sessions', JSON.stringify(sessions)); }
+function getSubjects() { return Object.keys(rules); }
+function toDateKey(d) { return new Date(d).toLocaleDateString('en-CA'); }
+
+function showTab(tab) {
+  activeTab = tab;
+  document.getElementById('tab-practice').style.display = tab === 'practice' ? 'block' : 'none';
+  document.getElementById('tab-progress').style.display = tab === 'progress' ? 'block' : 'none';
+  if (tab === 'progress') setTimeout(renderProgress, 50);
+}
+
+function renderSubjectTabs() {
+  document.getElementById('subject-bar').innerHTML =
+    getSubjects().map(s => `<button class="tab ${s===currentSubject?'active':''}" onclick="selectSubject('${s}')">${s}</button>`).join('') +
+    '<button class="tab" onclick="selectSubject(\'__random__\')">Random</button>';
+}
+
+function getNextRule(subject) {
+  const sr = rules[subject] || [];
+  if (!sr.length) return null;
+  if (!usedRuleIndices[subject]) usedRuleIndices[subject] = [];
+  let available = sr.map((_,i)=>i).filter(i => !usedRuleIndices[subject].includes(i));
+  if (!available.length) { usedRuleIndices[subject] = []; available = sr.map((_,i)=>i); }
+  const idx = available[Math.floor(Math.random() * available.length)];
+  usedRuleIndices[subject].push(idx);
+  return { ...sr[idx], subject };
+}
+
+function selectSubject(subject) {
+  if (subject === '__random__') {
+    const subjects = getSubjects();
+    const s = subjects[Math.floor(Math.random() * subjects.length)];
+    currentSubject = s;
+    const rule = getNextRule(s);
+    if (rule) loadRule(rule);
+    renderSubjectTabs(); return;
+  }
+  currentSubject = subject; renderSubjectTabs();
+  const rule = getNextRule(subject);
+  if (rule) loadRule(rule);
+}
+
+function loadRule(rule) {
+  isCustomMode = false; currentText = rule.text;
+  document.getElementById('rule-name').textContent = (rule.subject || currentSubject) + ' — ' + rule.name;
+  startPractice();
+}
+
+function startPractice() {
+  isComplete = false; startTime = null; elapsedSeconds = 0;
+  clearInterval(timerInterval);
+  document.getElementById('wpm-display').textContent = '0';
+  document.getElementById('acc-display').textContent = '100';
+  document.getElementById('time-display').textContent = '0';
+  document.getElementById('progress-fill').style.width = '0%';
+  document.getElementById('result-banner').classList.remove('show');
+  const inp = document.getElementById('typing-input');
+  inp.value = ''; inp.disabled = false;
+  renderRuleText(''); showTab('practice');
+}
+
+function renderRuleText(typed) {
+  let html = '';
+  for (let i = 0; i < currentText.length; i++) {
+    const ch = currentText[i] === ' ' ? '&nbsp;' : currentText[i];
+    if (i < typed.length) html += `<span class="char ${typed[i]===currentText[i]?'correct':'incorrect'}">${ch}</span>`;
+    else if (i === typed.length) html += `<span class="char current">${ch}</span>`;
+    else html += `<span class="char">${ch}</span>`;
+  }
+  document.getElementById('rule-display').innerHTML = html;
+}
+
+function calcStats(typed) {
+  const correct = [...typed].filter((c,i) => c===currentText[i]).length;
+  const acc = typed.length ? Math.round((correct/typed.length)*100) : 100;
+  const words = typed.trim().split(/\s+/).filter(Boolean).length;
+  const wpm = elapsedSeconds > 0 ? Math.round((words/elapsedSeconds)*60) : 0;
+  return { wpm, acc };
+}
+
+document.getElementById('typing-input').addEventListener('input', function() {
+  if (isComplete) return;
+  const typed = this.value;
+  if (!startTime && typed.length > 0) {
+    startTime = Date.now();
+    timerInterval = setInterval(() => {
+      elapsedSeconds = Math.round((Date.now()-startTime)/1000);
+      document.getElementById('time-display').textContent = elapsedSeconds;
+      const {wpm,acc} = calcStats(document.getElementById('typing-input').value);
+      document.getElementById('wpm-display').textContent = wpm;
+      document.getElementById('acc-display').textContent = acc;
+    }, 500);
+  }
+  renderRuleText(typed);
+  document.getElementById('progress-fill').style.width = Math.min((typed.length/currentText.length)*100,100)+'%';
+  if (typed.length >= currentText.length) {
+    clearInterval(timerInterval);
+    elapsedSeconds = Math.round((Date.now()-startTime)/1000);
+    const {wpm,acc} = calcStats(typed);
+    isComplete = true;
+    document.getElementById('final-wpm').textContent = wpm;
+    document.getElementById('final-acc').textContent = acc+'%';
+    document.getElementById('final-time').textContent = elapsedSeconds+'s';
+    document.getElementById('result-banner').classList.add('show');
+    document.getElementById('typing-input').disabled = true;
+    sessions.push({ date: new Date().toISOString(), wpm, acc, subject: isCustomMode?'Custom':currentSubject, seconds: elapsedSeconds });
+    if (sessions.length > 500) sessions = sessions.slice(-500);
+    saveSessions();
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.ctrlKey && e.code === 'Space') {
+    e.preventDefault();
+    resetPractice();
+  }
+});
+
+function resetPractice() {
+  if (isCustomMode) { startPractice(); return; }
+  const rule = getNextRule(currentSubject);
+  if (rule) loadRule(rule);
+}
+
+function getDailyStats() {
+  const byDay = {};
+  sessions.forEach(s => {
+    const key = toDateKey(s.date);
+    if (!byDay[key]) byDay[key] = { wpms: [], accs: [], count: 0 };
+    byDay[key].wpms.push(s.wpm); byDay[key].accs.push(s.acc); byDay[key].count++;
+  });
+  return byDay;
+}
+
+function renderProgress() {
+  const byDay = getDailyStats();
+  const now = new Date();
+  const days14 = Array.from({length:14}, (_,i) => { const d=new Date(now); d.setDate(d.getDate()-13+i); return toDateKey(d.toISOString()); });
+  const avg = arr => arr.length ? Math.round(arr.reduce((a,b)=>a+b,0)/arr.length) : 0;
+  const maxV = arr => arr.length ? Math.max(...arr) : 0;
+  const today = toDateKey(now.toISOString());
+  const yesterday = toDateKey(new Date(now-86400000).toISOString());
+  const td = byDay[today], yd = byDay[yesterday];
+  const todayAvg = td ? avg(td.wpms) : 0, yestAvg = yd ? avg(yd.wpms) : 0;
+  const diff = todayAvg - yestAvg;
+  const trendCls = diff>0?'t-up':diff<0?'t-down':'t-same';
+  const trendTxt = yestAvg>0 ? `<div class="sub ${trendCls}">${diff>0?'+':''}${diff} vs yesterday</div>` : '';
+  const allWpms = sessions.map(s=>s.wpm).filter(Boolean);
+  document.getElementById('summary-cards').innerHTML = `
+    <div class="summary-card"><div class="val">${td?td.count:0}</div><div class="lbl">Today's sessions</div></div>
+    <div class="summary-card"><div class="val">${todayAvg||'—'}</div><div class="lbl">Today's avg WPM</div>${trendTxt}</div>
+    <div class="summary-card"><div class="val">${td?maxV(td.wpms):'—'}</div><div class="lbl">Today's best</div></div>
+    <div class="summary-card"><div class="val">${maxV(allWpms)||'—'}</div><div class="lbl">All-time best</div></div>
+    <div class="summary-card"><div class="val">${sessions.length}</div><div class="lbl">Total sessions</div></div>`;
+  renderChart(byDay, days14, avg, maxV);
+  renderDailyBreakdown(byDay, days14, avg, maxV);
+  renderSessionLog();
+}
+
+function renderChart(byDay, days14, avg, maxV) {
+  const canvas = document.getElementById('wpm-chart');
+  canvas.width = canvas.parentElement.clientWidth - 48;
+  canvas.height = 150;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const data = days14.map(d => byDay[d] ? avg(byDay[d].wpms) : null);
+  const valid = data.filter(v=>v!==null);
+  if (valid.length < 2) {
+    ctx.fillStyle='#aab'; ctx.font='12px Arial'; ctx.textAlign='center';
+    ctx.fillText('Practice on at least 2 different days to see your chart.', canvas.width/2, 75); return;
+  }
+  const minW=Math.min(...valid), maxW=Math.max(...valid), range=maxW-minW||1;
+  const pad={t:18,r:16,b:28,l:40};
+  const w=canvas.width-pad.l-pad.r, h=canvas.height-pad.t-pad.b;
+  const px=i=>pad.l+(i/(days14.length-1))*w;
+  const py=v=>v===null?null:pad.t+h-((v-minW)/range)*h;
+  ctx.strokeStyle='#eef0f3'; ctx.lineWidth=1;
+  [0,0.25,0.5,0.75,1].forEach(t=>{
+    const yy=pad.t+t*h;
+    ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(pad.l+w,yy);ctx.stroke();
+    ctx.fillStyle='#aab';ctx.font='10px Arial';ctx.textAlign='right';
+    ctx.fillText(Math.round(maxW-t*range),pad.l-5,yy+4);
+  });
+  days14.forEach((d,i)=>{
+    if(i%2===0||i===days14.length-1){
+      const label=new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      ctx.fillStyle='#aab';ctx.font='9px Arial';ctx.textAlign='center';
+      ctx.fillText(label,px(i),canvas.height-4);
+    }
+  });
+  const segments=[];let seg=[];
+  data.forEach((v,i)=>{if(v!==null)seg.push({i,v});else if(seg.length){segments.push(seg);seg=[];}});
+  if(seg.length)segments.push(seg);
+  segments.forEach(sg=>{
+    if(sg.length<2)return;
+    const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+h);
+    grad.addColorStop(0,'rgba(26,58,92,0.12)');grad.addColorStop(1,'rgba(26,58,92,0)');
+    ctx.beginPath();ctx.moveTo(px(sg[0].i),py(sg[0].v));
+    sg.forEach(p=>ctx.lineTo(px(p.i),py(p.v)));
+    ctx.lineTo(px(sg[sg.length-1].i),pad.t+h);ctx.lineTo(px(sg[0].i),pad.t+h);
+    ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();ctx.strokeStyle='#1a3a5c';ctx.lineWidth=2;
+    ctx.moveTo(px(sg[0].i),py(sg[0].v));
+    sg.forEach(p=>ctx.lineTo(px(p.i),py(p.v)));ctx.stroke();
+  });
+  data.forEach((v,i)=>{
+    if(v===null)return;
+    ctx.beginPath();ctx.arc(px(i),py(v),4,0,Math.PI*2);ctx.fillStyle='#1a3a5c';ctx.fill();
+    ctx.beginPath();ctx.arc(px(i),py(v),2,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();
+  });
+}
+
+function renderDailyBreakdown(byDay, days14, avg, maxV) {
+  const reversedDays=[...days14].reverse().filter(d=>byDay[d]);
+  if(!reversedDays.length){document.getElementById('daily-breakdown').innerHTML='<div class="empty-state" style="grid-column:1/-1">No data yet.</div>';return;}
+  document.getElementById('daily-breakdown').innerHTML=reversedDays.map((d,i)=>{
+    const data=byDay[d];
+    const dayAvg=avg(data.wpms);
+    const prev=reversedDays[i+1]?byDay[reversedDays[i+1]]:null;
+    const prevAvg=prev?avg(prev.wpms):null;
+    const diff=prevAvg!==null?dayAvg-prevAvg:null;
+    const tHtml=diff!==null?`<span class="${diff>0?'t-up':diff<0?'t-down':'t-same'}" style="font-size:0.65rem;">${diff>0?'+':''}${diff}</span>`:'';
+    const label=new Date(d+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    return `<div class="daily-card"><div class="date">${label}</div><div class="wpm-row"><span class="wpm-val">${dayAvg}</span><span class="wpm-lbl">avg WPM</span> ${tHtml}</div><div class="meta">${data.count} session${data.count>1?'s':''} · best ${maxV(data.wpms)} WPM</div></div>`;
+  }).join('');
+}
+
+function renderSessionLog() {
+  const log=document.getElementById('session-log');
+  const reversed=[...sessions].reverse().slice(0,60);
+  if(!reversed.length){log.innerHTML='<div class="empty-state">No sessions yet.</div>';return;}
+  log.innerHTML=reversed.map((s,i)=>{
+    const prev=reversed[i+1];
+    let trend='';
+    if(prev){const d=s.wpm-prev.wpm;trend=`<span class="${d>0?'t-up':d<0?'t-down':'t-same'}">${d>0?'+':''}${d}</span>`;}
+    const dt=new Date(s.date);
+    const dateStr=dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' '+dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="session-row"><span class="s-wpm">${s.wpm} WPM</span><span style="flex:1;font-size:0.76rem;">${s.acc}% · ${s.seconds}s ${trend}</span><span class="s-subj">${s.subject}</span><span class="s-date">${dateStr}</span></div>`;
+  }).join('');
+}
+
+function openManageModal(){renderRuleList();document.getElementById('manage-modal').classList.add('show');}
+function closeManageModal(){document.getElementById('manage-modal').classList.remove('show');}
+function renderRuleList(){
+  let html='<div class="rule-list">';
+  getSubjects().forEach(s=>{(rules[s]||[]).forEach((r,i)=>{html+=`<div class="rule-item"><span class="ri-subj">${s}</span><span>${r.name}</span><button onclick="deleteRule('${s}',${i})">Delete</button></div>`;});});
+  html+='</div>';
+  document.getElementById('rule-list-container').innerHTML=html;
+}
+function addRule(){
+  const subject=document.getElementById('new-subject').value.trim();
+  const name=document.getElementById('new-name').value.trim();
+  const text=document.getElementById('new-rule-text').value.trim();
+  if(!subject||!name||!text)return alert('Please fill in all fields.');
+  if(!rules[subject])rules[subject]=[];
+  rules[subject].push({name,text});saveRules();renderRuleList();renderSubjectTabs();
+  document.getElementById('new-subject').value='';
+  document.getElementById('new-name').value='';
+  document.getElementById('new-rule-text').value='';
+}
+function deleteRule(subject,index){
+  if(!confirm('Delete this rule?'))return;
+  rules[subject].splice(index,1);
+  if(!rules[subject].length)delete rules[subject];
+  saveRules();renderRuleList();renderSubjectTabs();
+}
+function openCustomModal(){document.getElementById('custom-modal').classList.add('show');}
+function closeCustomModal(){document.getElementById('custom-modal').classList.remove('show');}
+function useCustomText(){
+  const text=document.getElementById('custom-text-input').value.trim();
+  if(!text)return alert('Please enter some text.');
+  isCustomMode=true;currentText=text;
+  document.getElementById('rule-name').textContent='Custom Text';
+  closeCustomModal();startPractice();
+}
+document.querySelectorAll('.modal-overlay').forEach(el=>{el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});});
+window.addEventListener('resize',()=>{
+  if(activeTab==='progress'){
+    const byDay=getDailyStats();
+    const avg=arr=>arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0;
+    const maxV=arr=>arr.length?Math.max(...arr):0;
+    const now=new Date();
+    const days14=Array.from({length:14},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()-13+i);return toDateKey(d.toISOString());});
+    renderChart(byDay,days14,avg,maxV);
+  }
+});
+renderSubjectTabs();
+selectSubject(currentSubject);
+</script>
+</body>
+</html>
